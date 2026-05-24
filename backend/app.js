@@ -40,10 +40,16 @@ app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-app.get('/api/health', (req, res) => {
+const healthCheck = (req, res) => {
   res.json({ status: 'Server is running', timestamp: new Date() });
-});
+};
 
+app.get('/health', healthCheck);
+app.get('/api/health', healthCheck);
+
+// The unprefixed mounts support Vercel Services if the route prefix is stripped.
+app.use('/auth', authRoutes);
+app.use('/analyze', analysisRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/analyze', analysisRoutes);
 
